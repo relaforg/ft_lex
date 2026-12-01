@@ -368,6 +368,11 @@ t_node	*parse_class(t_pcur *p)
 				set_xdigit(node->set);
 				continue ;
 			}
+			else if (!strncmp(p->s + p->pos, "[:", 2))
+			{
+				free(node);
+				return (pcur_fail(p, PAT_ERR_UNMATCHED_PAREN));
+			}
 		}
 		if (*(p->s + p->pos + 1) == '-' && *(p->s + p->pos + 2) && *(p->s
 				+ p->pos + 2) != ']')
