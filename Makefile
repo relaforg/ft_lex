@@ -23,6 +23,11 @@ SRCS := main.c \
 		utils/ft_atoi_base.s \
 		parser/lex_file.c \
 		parser/pattern.c \
+		parser/pattern_atom.c \
+		parser/pattern_class.c \
+		parser/pattern_repeat.c \
+		parser/pattern_escape.c \
+		parser/charset.c \
 		parser/pcur.c \
 		parser/parser.c \
 		parser/cursor.c \
