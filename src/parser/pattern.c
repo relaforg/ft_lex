@@ -415,6 +415,8 @@ t_node	*parse_atom(t_pcur *p)
 	t_node			*node;
 	size_t			start;
 	t_node			*sub;
+	t_node			*tmp;
+	t_node			*cat;
 
 	c = pcur_peek(p);
 	if (c == '\0' || c == '|' || c == ')' || c == '*')
@@ -432,7 +434,7 @@ t_node	*parse_atom(t_pcur *p)
 		pcur_advance(p);
 		return (parse_class(p));
 	}
-	else if (c == '{' || c == '^' || c == '$' || c == '"')
+	else if (c == '{' || c == '^' || c == '$')
 		return (pcur_fail(p, PAT_ERR_UNSUPPORTED));
 	else if (c == '.')
 	{
@@ -464,6 +466,45 @@ t_node	*parse_atom(t_pcur *p)
 		}
 		pcur_leave(p);
 		return (sub);
+	}
+	else if (c == '"')
+	{
+		node = NULL;
+		pcur_advance(p);
+		while ((c = pcur_peek(p)))
+		{
+			if (c == '"')
+				break ;
+			else if (c == '\\')
+			{
+				pcur_advance(p);
+				c = pcur_peek(p);
+				c = escape_char(c, p);
+			}
+			tmp = node_char(c);
+			if (!tmp)
+				return (pcur_fail(p, PAT_ERR_ALLOC));
+			if (!node)
+				node = tmp;
+			else
+			{
+				cat = node_new(N_CAT, node, tmp);
+				if (!cat)
+				{
+					free(node);
+					free(tmp);
+					return (pcur_fail(p, PAT_ERR_ALLOC));
+				}
+				node = cat;
+			}
+			pcur_advance(p);
+		}
+		if (!c)
+			return (pcur_fail(p, PAT_ERR_UNCLOSED_PAREN));
+		pcur_advance(p);
+		c = pcur_peek(p);
+		if (node)
+			return (node);
 	}
 	pcur_advance(p);
 	node = node_char(c);
