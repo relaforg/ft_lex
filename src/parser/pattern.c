@@ -110,18 +110,21 @@ t_node	*parse_star(t_pcur *p)
 	if (!node)
 		return (NULL);
 	c = pcur_peek(p);
-	if (c == '{')
-		return (parse_interval(p, node));
-	while (c == '*' || c == '+' || c == '?')
+	while (c == '*' || c == '+' || c == '?' || c == '{')
 	{
-		tmp = node_new(postfix_type(c), node, NULL);
-		if (!tmp)
+		if (c == '{')
+			node = parse_interval(p, node);
+		else
 		{
-			tree_free(node);
-			return (pcur_fail(p, PAT_ERR_ALLOC));
+			tmp = node_new(postfix_type(c), node, NULL);
+			if (!tmp)
+			{
+				tree_free(node);
+				return (pcur_fail(p, PAT_ERR_ALLOC));
+			}
+			node = tmp;
+			pcur_advance(p);
 		}
-		node = tmp;
-		pcur_advance(p);
 		c = pcur_peek(p);
 	}
 	return (node);
